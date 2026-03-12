@@ -1,0 +1,350 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f1f5f0;
+  font-family: 'Inter', sans-serif;
+}
+
+// ── Header ────────────────────────────────────────────────────────────────────
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: #fff;
+  border-bottom: 1px solid #e8efdf;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: #2d6a35;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 6px;
+  transition: background 0.15s;
+
+  &:hover { background: #f1f5f0; }
+}
+
+.logout-btn {
+  background: none;
+  border: 1px solid #d1d5db;
+  color: #6b7280;
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover {
+    border-color: #ef4444;
+    color: #ef4444;
+  }
+}
+
+// ── Layout ────────────────────────────────────────────────────────────────────
+
+.profile-container {
+  max-width: 600px;
+  margin: 32px auto;
+  padding: 0 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+// ── Card ──────────────────────────────────────────────────────────────────────
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #e8efdf;
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 18px 24px 14px;
+  border-bottom: 1px solid #f0f4ed;
+
+  h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a2e1c;
+  }
+}
+
+// ── Identity card ─────────────────────────────────────────────────────────────
+
+.identity-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+}
+
+.avatar-ring {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4caf50, #2d6a35);
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-circle {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2d6a35, #1a4020);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.identity-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-name {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a2e1c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-email {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #6b7280;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.login-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #e8f5e9;
+  color: #2d6a35;
+  border: 1px solid #c8e6c9;
+
+  &.kisan {
+    background: #fff8e1;
+    color: #f57f17;
+    border-color: #ffe082;
+  }
+}
+
+// ── Field rows ────────────────────────────────────────────────────────────────
+
+.field-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 16px 24px;
+  border-bottom: 1px solid #f7faf5;
+  gap: 16px;
+
+  &:last-child { border-bottom: none; }
+
+  label {
+    width: 140px;
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: #6b7280;
+    padding-top: 2px;
+  }
+}
+
+.field-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.field-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1a2e1c;
+}
+
+.field-locked {
+  font-size: 12px;
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.edit-btn {
+  background: none;
+  border: 1px solid #2d6a35;
+  color: #2d6a35;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover { background: #2d6a35; color: #fff; }
+}
+
+// ── Edit form ─────────────────────────────────────────────────────────────────
+
+.edit-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 8px;
+}
+
+// ── Password form ─────────────────────────────────────────────────────────────
+
+.password-form {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #4b5563;
+  }
+}
+
+// ── Inputs ────────────────────────────────────────────────────────────────────
+
+.text-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  font-size: 14px;
+  color: #1a2e1c;
+  background: #fafafa;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s;
+
+  &:focus { border-color: #4caf50; background: #fff; }
+  &::placeholder { color: #9ca3af; }
+}
+
+// ── Buttons ───────────────────────────────────────────────────────────────────
+
+.btn-save {
+  padding: 7px 18px;
+  background: #2d6a35;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover:not(:disabled) { background: #1a4020; }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+.btn-cancel {
+  padding: 7px 18px;
+  background: none;
+  border: 1px solid #d1d5db;
+  color: #6b7280;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover { border-color: #9ca3af; color: #4b5563; }
+}
+
+.btn-primary {
+  align-self: flex-start;
+  padding: 10px 24px;
+  background: #2d6a35;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-top: 4px;
+
+  &:hover:not(:disabled) { background: #1a4020; }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+// ── Messages ──────────────────────────────────────────────────────────────────
+
+.success-msg {
+  color: #16a34a;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.error-msg {
+  color: #dc2626;
+  font-size: 13px;
+  margin: 0;
+}
+
+.top-msg {
+  padding: 0 24px 16px;
+}
+
+// ── Kisan notice ──────────────────────────────────────────────────────────────
+
+.kisan-notice {
+  .notice-text {
+    padding: 16px 24px;
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0;
+    line-height: 1.6;
+  }
+}

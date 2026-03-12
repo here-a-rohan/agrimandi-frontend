@@ -1,0 +1,16 @@
+<div class="callback-page">
+  <div class="callback-card" *ngIf="!error">
+    <div class="spinner"></div>
+    <h2>Authenticating...</h2>
+    <p>Verifying your Kisan Forum credentials, please wait.</p>
+  </div>
+
+  <div class="callback-card error-card" *ngIf="error">
+    <div class="error-icon">&#9888;&#65039;</div>
+    <h2>Authentication Failed</h2>
+    <p>{{ error }}</p>
+    <button (click)="goToLogin()" class="retry-btn">
+      &#8592; Try Again
+    </button>
+  </div>
+</div>

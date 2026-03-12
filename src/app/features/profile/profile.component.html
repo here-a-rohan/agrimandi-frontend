@@ -1,0 +1,63 @@
+<div class="profile-page">
+
+  <!-- Header -->
+  <header class="profile-header">
+    <button class="back-btn" (click)="goHome()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      Back to Dashboard
+    </button>
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </header>
+
+  <div class="profile-container">
+
+    <!-- Avatar + Identity Card -->
+    <div class="card identity-card">
+      <div class="avatar-ring">
+        <div class="avatar-circle">{{ userInitials }}</div>
+      </div>
+
+      <div class="identity-info">
+        <h2 class="user-name">{{ user?.name }}</h2>
+        <p class="user-email">{{ user?.email }}</p>
+        <span class="login-badge kisan">Kisan Forum Account</span>
+      </div>
+    </div>
+
+    <!-- Account Information -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Account Information</h3>
+      </div>
+
+      <div class="field-row">
+        <label>Full Name</label>
+        <div class="field-body">
+          <span class="field-value">{{ user?.name }}</span>
+          <span class="field-locked">Managed by Kisan Forum</span>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label>Email Address</label>
+        <div class="field-body">
+          <span class="field-value">{{ user?.email }}</span>
+          <span class="field-locked">Managed by Kisan Forum</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kisan notice -->
+    <div class="card kisan-notice">
+      <div class="card-header">
+        <h3>Password & Security</h3>
+      </div>
+      <p class="notice-text">
+        Your account is managed through Kisan Forum. To update your profile or change your password, visit the Kisan Forum account settings.
+      </p>
+    </div>
+
+  </div>
+</div>

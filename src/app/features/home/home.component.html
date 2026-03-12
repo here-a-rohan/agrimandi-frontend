@@ -1,0 +1,513 @@
+<div class="dashboard">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🌾</span>
+      <span class="logo-text">AgriMandi</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item" [class.active]="activeTab === 'dashboard'" (click)="setTab('dashboard')">
+        <span class="nav-icon">📊</span>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-item" [class.active]="activeTab === 'prices'" (click)="setTab('prices')">
+        <span class="nav-icon">💰</span>
+        <span>Live Prices</span>
+        <span class="nav-count" *ngIf="totalPrices">{{ totalPrices }}</span>
+      </a>
+      <a class="nav-item" [class.active]="activeTab === 'trends'" (click)="setTab('trends')">
+        <span class="nav-icon">📈</span>
+        <span>Trends</span>
+      </a>
+      <a class="nav-item" [class.active]="activeTab === 'alerts'" (click)="setTab('alerts')">
+        <span class="nav-icon">🔔</span>
+        <span>Alerts</span>
+        <span class="nav-badge" *ngIf="alerts.length">{{ alerts.length }}</span>
+      </a>
+      <a class="nav-item" [class.active]="activeTab === 'myproducts'" (click)="setTab('myproducts')">
+        <span class="nav-icon">🧑‍🌾</span>
+        <span>My Products</span>
+        <span class="nav-count" *ngIf="preferences.length">{{ preferences.length }}</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-card" (click)="goToProfile()" title="View Profile" style="cursor:pointer;">
+        <div class="user-avatar">{{ userInitials }}</div>
+        <div class="user-info">
+          <div class="user-name">{{ user?.name || 'Farmer' }}</div>
+          <div class="user-email" *ngIf="user?.state">
+            {{ user?.state }}<span *ngIf="user?.district"> &bull; {{ user?.district }}</span>
+          </div>
+          <div class="user-email" *ngIf="!user?.state && user?.mobile">{{ user?.mobile }}</div>
+        </div>
+        <button (click)="logout(); $event.stopPropagation()" class="logout-btn" title="Sign out">✕</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         TAB: DASHBOARD
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <ng-container *ngIf="activeTab === 'dashboard'">
+
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-subtitle">Latest mandi prices across India</p>
+        </div>
+      </header>
+
+      <!-- Sync Card -->
+      <div class="sync-card">
+        <div class="sync-left">
+          <div class="sync-icon">🔄</div>
+          <div class="sync-info">
+            <div class="sync-title">Update Prices</div>
+            <div class="sync-meta" *ngIf="syncStatus?.last_sync">
+              Last synced: {{ formatDate(syncStatus!.last_sync) }}
+              &bull; {{ syncStatus!.total_records | number }} records in DB
+              &bull;
+              <span [class]="'sync-status-' + syncStatus!.status">
+                {{ syncStatus!.status === 'partial' ? 'partial (records saved)' : syncStatus!.status }}
+              </span>
+            </div>
+            <div class="sync-meta" *ngIf="!syncStatus?.last_sync">
+              No data yet — click Update Now to load the latest mandi prices.
+            </div>
+            <div class="sync-result" *ngIf="syncResult" [class.success]="syncResult.includes('complete')">
+              {{ syncResult }}
+            </div>
+          </div>
+        </div>
+        <div class="sync-right">
+          <select [(ngModel)]="syncState" class="sync-state-select">
+            <option value="">All India</option>
+            <option *ngFor="let s of ALL_INDIA_STATES" [value]="s">{{ s }}</option>
+          </select>
+          <button class="sync-btn" (click)="triggerSync()" [disabled]="isSyncing">
+            <span *ngIf="!isSyncing">↻ Sync Now</span>
+            <span *ngIf="isSyncing" class="syncing-text">
+              <span class="mini-spinner"></span> Syncing...
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="summary-cards">
+        <div class="summary-card green">
+          <div class="sc-icon">📦</div>
+          <div class="sc-body">
+            <div class="sc-value">{{ syncStatus?.total_records | number }}</div>
+            <div class="sc-label">Total Price Records</div>
+          </div>
+        </div>
+        <div class="summary-card blue">
+          <div class="sc-icon">📍</div>
+          <div class="sc-body">
+            <div class="sc-value">{{ states.length }}</div>
+            <div class="sc-label">States Covered</div>
+          </div>
+        </div>
+        <div class="summary-card amber">
+          <div class="sc-icon">🌾</div>
+          <div class="sc-body">
+            <div class="sc-value">{{ crops.length }}</div>
+            <div class="sc-label">Commodities</div>
+          </div>
+        </div>
+        <div class="summary-card purple">
+          <div class="sc-icon">🔔</div>
+          <div class="sc-body">
+            <div class="sc-value">{{ alerts.length }}</div>
+            <div class="sc-label">Active Alerts</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty state before first sync -->
+      <div class="empty-db" *ngIf="syncStatus?.total_records === 0">
+        <div class="empty-db-icon">🗄️</div>
+        <h3>No price data yet</h3>
+        <p>Click <strong>Update Now</strong> above to load the latest mandi prices.</p>
+      </div>
+
+      <!-- Top Alerts on Dashboard -->
+      <div *ngIf="alerts.length > 0">
+        <div class="section-header">
+          <h2 class="section-title">🔔 Top Price Movers</h2>
+          <button class="view-all-btn" (click)="setTab('alerts')">View All →</button>
+        </div>
+        <div class="alerts-list">
+          <div class="alert-row" *ngFor="let alert of alerts.slice(0, 5)" [class]="'alert-row alert-' + alert.alert_type">
+            <div class="ar-icon">{{ getAlertIcon(alert.alert_type) }}</div>
+            <div class="ar-content">
+              <div class="ar-crop">{{ alert.crop }} <span class="ar-mandi">&#64; {{ alert.mandi_name }}, {{ alert.state }}</span></div>
+              <div class="ar-message">{{ alert.message }}</div>
+            </div>
+            <div class="ar-right">
+              <div class="ar-price">₹{{ formatPrice(alert.price) }}</div>
+              <div class="ar-chip" [class]="'chip-' + alert.alert_type">
+                {{ alert.change_percent > 0 ? '+' : '' }}{{ alert.change_percent }}%
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         TAB: LIVE PRICES
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <ng-container *ngIf="activeTab === 'prices'">
+
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Live Prices</h1>
+          <p class="page-subtitle">{{ totalPrices | number }} prices from latest available date</p>
+        </div>
+      </header>
+
+      <!-- Filters -->
+      <div class="filters-bar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" [(ngModel)]="searchQuery" (input)="onSearch()"
+            placeholder="Search commodity, market, state..." class="search-input" />
+        </div>
+        <select [(ngModel)]="selectedState" (change)="onStateChange()" class="filter-select">
+          <option value="">All States</option>
+          <option *ngFor="let s of ALL_INDIA_STATES" [value]="s">{{ s }}</option>
+        </select>
+        <select [(ngModel)]="selectedDistrict" (change)="onDistrictChange()" class="filter-select"
+          [disabled]="!selectedState">
+          <option value="">All Districts</option>
+          <option *ngFor="let d of districts" [value]="d">{{ d }}</option>
+        </select>
+        <select [(ngModel)]="selectedCrop" (change)="onCropChange()" class="filter-select">
+          <option value="">All Crops</option>
+          <option *ngFor="let c of crops" [value]="c.name">{{ c.emoji }} {{ c.name }}</option>
+        </select>
+        <button class="reset-btn" (click)="resetFilters()"
+          *ngIf="selectedState || selectedDistrict || selectedCrop || searchQuery">
+          ✕ Reset
+        </button>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-state" *ngIf="isPricesLoading && prices.length === 0">
+        <div class="spinner"></div>
+        <p>Loading prices...</p>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="!isPricesLoading && prices.length === 0">
+        <div class="es-icon">🌾</div>
+        <h3>No prices found</h3>
+        <p>Try adjusting your filters, or sync data first from the Dashboard tab.</p>
+      </div>
+
+      <!-- Price Grid -->
+      <div class="prices-grid" *ngIf="prices.length > 0">
+        <div class="price-card" *ngFor="let price of prices">
+          <div class="pc-header">
+            <div class="crop-info">
+              <span class="crop-emoji">{{ getCropEmoji(price.commodity) }}</span>
+              <div>
+                <div class="crop-name">{{ price.commodity }}</div>
+                <div class="crop-variety" *ngIf="price.variety">{{ price.variety }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="mandi-location">📍 {{ price.market }}, {{ price.district }}, {{ price.state }}</div>
+          <div class="price-row">
+            <div class="price-col">
+              <div class="pl-label">Min</div>
+              <div class="pl-value">₹{{ formatPrice(price.min_price) }}</div>
+            </div>
+            <div class="price-col modal-col">
+              <div class="pl-label">Modal</div>
+              <div class="pl-value modal-val">₹{{ formatPrice(price.modal_price) }}</div>
+            </div>
+            <div class="price-col">
+              <div class="pl-label">Max</div>
+              <div class="pl-value">₹{{ formatPrice(price.max_price) }}</div>
+            </div>
+          </div>
+          <div class="pc-footer">
+            <span class="unit-tag">Per Quintal</span>
+            <span class="date-tag">{{ price.arrival_date }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Load More -->
+      <div class="load-more-row" *ngIf="hasMore && prices.length > 0">
+        <button class="load-more-btn" (click)="loadMore()" [disabled]="isPricesLoading">
+          <span *ngIf="!isPricesLoading">Load More ({{ totalPrices - prices.length }} remaining)</span>
+          <span *ngIf="isPricesLoading">Loading...</span>
+        </button>
+      </div>
+
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         TAB: TRENDS
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <ng-container *ngIf="activeTab === 'trends'">
+
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Price Trends</h1>
+          <p class="page-subtitle">Historical price movement</p>
+        </div>
+      </header>
+
+      <!-- Trend Filters -->
+      <div class="trend-filters">
+        <select [(ngModel)]="selectedTrendCrop" (change)="onTrendCropChange()" class="filter-select trend-select">
+          <option value="">Select a commodity...</option>
+          <option *ngFor="let c of crops" [value]="c.name">{{ c.emoji }} {{ c.name }}</option>
+        </select>
+        <select [(ngModel)]="selectedTrendMarket" (change)="loadTrends()" class="filter-select"
+          [disabled]="!selectedTrendCrop">
+          <option value="">All Markets</option>
+          <option *ngFor="let m of trendMarkets" [value]="m">{{ m }}</option>
+        </select>
+        <button class="refresh-btn" (click)="loadTrends()" [disabled]="!selectedTrendCrop || isTrendsLoading">
+          ↻ Refresh
+        </button>
+      </div>
+
+      <!-- No crop selected -->
+      <div class="empty-state" *ngIf="!selectedTrendCrop">
+        <div class="es-icon">📈</div>
+        <h3>Select a commodity</h3>
+        <p>Choose a crop above to view its price trend over time.</p>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-state" *ngIf="isTrendsLoading">
+        <div class="spinner"></div>
+        <p>Loading trend data...</p>
+      </div>
+
+      <!-- Chart -->
+      <div class="chart-card" *ngIf="!isTrendsLoading && trendData">
+        <div class="chart-header">
+          <div class="chart-title">
+            {{ getCropEmoji(trendData.commodity) }} {{ trendData.commodity }}
+            <span class="chart-market">— {{ trendData.market }}</span>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-min">Min: {{ svgMinLabel }}</span>
+            <span class="legend-max">Max: {{ svgMaxLabel }}</span>
+          </div>
+        </div>
+
+        <!-- SVG Line Chart -->
+        <div class="svg-wrapper" *ngIf="trendData.trends.length >= 2">
+          <svg [attr.viewBox]="'0 0 ' + CHART_W + ' ' + CHART_H" class="trend-svg" preserveAspectRatio="none">
+            <!-- Grid lines -->
+            <line [attr.x1]="CHART_PAD" [attr.y1]="CHART_PAD"
+                  [attr.x2]="CHART_PAD" [attr.y2]="CHART_H - CHART_PAD"
+                  stroke="#e0e8e0" stroke-width="1"/>
+            <line [attr.x1]="CHART_PAD" [attr.y1]="CHART_H - CHART_PAD"
+                  [attr.x2]="CHART_W - CHART_PAD" [attr.y2]="CHART_H - CHART_PAD"
+                  stroke="#e0e8e0" stroke-width="1"/>
+            <!-- Area fill -->
+            <path [attr.d]="svgPath + ' L ' + (CHART_W - CHART_PAD) + ',' + (CHART_H - CHART_PAD) + ' L ' + CHART_PAD + ',' + (CHART_H - CHART_PAD) + ' Z'"
+                  fill="rgba(46,125,82,0.1)" />
+            <!-- Line -->
+            <path [attr.d]="svgPath" fill="none" stroke="#2e7d52" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <!-- No data -->
+        <div class="empty-state small" *ngIf="trendData.trends.length < 2">
+          <p>Not enough historical data for this commodity yet.</p>
+        </div>
+
+        <!-- Data Table -->
+        <div class="trend-table-wrapper" *ngIf="trendData.trends.length > 0">
+          <table class="trend-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Min Price</th>
+                <th>Modal Price</th>
+                <th>Max Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let t of trendData.trends.slice().reverse()">
+                <td>{{ t.date }}</td>
+                <td>₹{{ formatPrice(t.min_price) }}</td>
+                <td class="modal-td">₹{{ formatPrice(t.modal_price) }}</td>
+                <td>₹{{ formatPrice(t.max_price) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         TAB: ALERTS
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <ng-container *ngIf="activeTab === 'alerts'">
+
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Price Alerts</h1>
+          <p class="page-subtitle">Crops with notable price changes</p>
+        </div>
+        <button class="refresh-btn" (click)="loadAlerts()">↻ Refresh</button>
+      </header>
+
+      <div class="loading-state" *ngIf="isAlertsLoading">
+        <div class="spinner"></div>
+        <p>Loading alerts...</p>
+      </div>
+
+      <div class="empty-state" *ngIf="!isAlertsLoading && alerts.length === 0">
+        <div class="es-icon">✅</div>
+        <h3>No alerts</h3>
+        <p>All prices are within normal range. Check back after more data is available.</p>
+      </div>
+
+      <div class="alerts-list" *ngIf="!isAlertsLoading && alerts.length > 0">
+        <div class="alert-row" *ngFor="let alert of alerts" [class]="'alert-row alert-' + alert.alert_type">
+          <div class="ar-icon">{{ getAlertIcon(alert.alert_type) }}</div>
+          <div class="ar-content">
+            <div class="ar-crop">
+              {{ getCropEmoji(alert.crop) }} {{ alert.crop }}
+              <span class="ar-mandi">&#64; {{ alert.mandi_name }}, {{ alert.state }}</span>
+            </div>
+            <div class="ar-message">{{ alert.message }}</div>
+            <div class="ar-date">{{ alert.arrival_date }}</div>
+          </div>
+          <div class="ar-right">
+            <div class="ar-price">₹{{ formatPrice(alert.price) }}</div>
+            <div class="ar-chip" [class]="'chip-' + alert.alert_type">
+              {{ alert.change_percent > 0 ? '+' : '' }}{{ alert.change_percent }}%
+              {{ alertTypeLabel(alert.alert_type) }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         TAB: MY PRODUCTS
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <ng-container *ngIf="activeTab === 'myproducts'">
+
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">My Products</h1>
+          <p class="page-subtitle">
+            Rates for your harvested crops
+            <span *ngIf="myRates?.district"> in {{ myRates?.district }}, {{ myRates?.state }}</span>
+          </p>
+        </div>
+        <button class="refresh-btn" (click)="loadMyRates()">↻ Refresh</button>
+      </header>
+
+      <!-- Add product form -->
+      <div class="mp-add-card">
+        <div class="mp-add-title">Add your harvested product</div>
+        <div class="mp-add-row">
+          <select class="filter-select mp-select" [(ngModel)]="newCommodity">
+            <option value="">Select a crop...</option>
+            <option *ngFor="let c of crops" [value]="c.name">{{ c.emoji }} {{ c.name }}</option>
+          </select>
+          <button class="sync-btn" (click)="addPreference()" [disabled]="!newCommodity">
+            + Add Product
+          </button>
+        </div>
+        <div class="mp-success" *ngIf="addSuccess">✅ {{ addSuccess }}</div>
+        <div class="mp-error"   *ngIf="addError">⚠️ {{ addError }}</div>
+      </div>
+
+      <!-- No preferences yet -->
+      <div class="empty-state" *ngIf="!isMyRatesLoading && preferences.length === 0">
+        <div class="es-icon">🧑‍🌾</div>
+        <h3>No products added yet</h3>
+        <p>Select the crops you have harvested above to see their current mandi rates in your area.</p>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-state" *ngIf="isMyRatesLoading">
+        <div class="spinner"></div>
+        <p>Fetching rates for your products...</p>
+      </div>
+
+      <!-- No price data message -->
+      <div class="empty-state" *ngIf="!isMyRatesLoading && preferences.length > 0 && myRates?.message">
+        <div class="es-icon">📊</div>
+        <h3>{{ myRates?.message }}</h3>
+      </div>
+
+      <!-- My product rate cards -->
+      <div class="mp-grid" *ngIf="!isMyRatesLoading && myRates && myRates.rates.length > 0">
+        <div class="mp-card" *ngFor="let rate of myRates.rates">
+
+          <div class="mp-card-top">
+            <div class="crop-identity">
+              <span class="crop-emoji">{{ getCropEmoji(rate.commodity) }}</span>
+              <div class="crop-name">{{ rate.commodity }}</div>
+            </div>
+            <button class="mp-remove-btn"
+            (click)="removePreferenceByCommodity(rate.commodity)"
+            title="Remove">✕</button>
+          </div>
+
+          <ng-container *ngIf="rate.modal_price !== null; else noRate">
+            <div class="modal-price">₹{{ formatPrice(rate.modal_price!) }}</div>
+            <div class="price-unit">per quintal · modal price</div>
+            <div class="price-range">
+              <span class="range-min">Min ₹{{ formatPrice(rate.min_price!) }}</span>
+              <span class="range-divider">|</span>
+              <span class="range-max">Max ₹{{ formatPrice(rate.max_price!) }}</span>
+            </div>
+            <div class="card-location">📍 {{ rate.best_market }}, {{ rate.best_state }}</div>
+            <div class="mp-card-footer">
+              <span class="date-tag">{{ rate.arrival_date }}</span>
+              <span class="mp-scope" [class]="getScopeClass(rate.scope)">
+                {{ getScopeLabel(rate.scope) }} · {{ rate.market_count }} market<span *ngIf="rate.market_count !== 1">s</span>
+              </span>
+            </div>
+          </ng-container>
+
+          <ng-template #noRate>
+            <div class="mp-no-data">No price data found for your area yet.</div>
+          </ng-template>
+
+        </div>
+
+      </div>
+
+      <!-- Saved preferences chips -->
+      <div class="mp-chips" *ngIf="preferences.length > 0">
+        <div class="mp-chips-label">Your saved products:</div>
+        <div class="mp-chip" *ngFor="let p of preferences">
+          {{ getCropEmoji(p.commodity) }} {{ p.commodity }}
+          <button class="mp-chip-remove" (click)="removePreference(p)">✕</button>
+        </div>
+      </div>
+
+    </ng-container>
+
+  </main>
+</div>

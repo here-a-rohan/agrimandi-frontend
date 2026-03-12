@@ -1,0 +1,116 @@
+<div class="login-page">
+
+  <!-- Left Panel -->
+  <div class="left-panel">
+    <div class="left-content">
+
+      <div class="logo-area">
+        <span class="logo-icon">🌾</span>
+        <div class="brand-text">
+          <h1>AgriMandi</h1>
+          <p>मंडी प्राइस इंटेलिजेंस</p>
+        </div>
+      </div>
+
+      <h2 class="tagline">Smart Market Intelligence<br />for Indian Farmers</h2>
+      <p class="subtitle">
+        Track real-time commodity prices across 500+ mandis in India.
+        Make informed decisions and maximize your profits.
+      </p>
+
+      <div class="stats-row">
+        <div class="stat-item">
+          <span class="stat-number">500+</span>
+          <span class="stat-label">Mandis</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-number">200+</span>
+          <span class="stat-label">Crops</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-number">50K+</span>
+          <span class="stat-label">Farmers</span>
+        </div>
+      </div>
+
+      <div class="floating-cards">
+        <div class="float-card">
+          <span class="fc-emoji">🌾</span>
+          <div class="fc-info">
+            <div class="fc-crop">Wheat &middot; Ludhiana</div>
+            <div class="fc-price">₹2,250 <span class="up">▲ 2.3%</span></div>
+          </div>
+        </div>
+        <div class="float-card float-card-offset">
+          <span class="fc-emoji">🧅</span>
+          <div class="fc-info">
+            <div class="fc-crop">Onion &middot; Nashik</div>
+            <div class="fc-price">₹1,100 <span class="down">▼ 1.5%</span></div>
+          </div>
+        </div>
+        <div class="float-card float-card-offset-2">
+          <span class="fc-emoji">🌶️</span>
+          <div class="fc-info">
+            <div class="fc-crop">Chilli &middot; Guntur</div>
+            <div class="fc-price">₹10,000 <span class="up">▲ 4.8%</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="deco-circle c1"></div>
+    <div class="deco-circle c2"></div>
+    <div class="deco-circle c3"></div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="right-panel">
+    <div class="login-card">
+
+      <div class="mobile-logo">
+        <span>🌾</span>
+        <span class="ml-name">AgriMandi</span>
+      </div>
+
+      <h2 class="welcome-heading">Welcome to AgriMandi</h2>
+      <p class="welcome-sub">Enter your mobile number on the next screen and verify with OTP to sign in.</p>
+
+      <!-- Details prompt (shown when redirected from a price card) -->
+      <div class="details-prompt" *ngIf="showDetailsPrompt">
+        <span class="dp-icon">🔒</span>
+        <span>Login to see the full commodity details</span>
+      </div>
+
+      <!-- Error Message -->
+      <div class="error-alert" *ngIf="errorMessage">
+        <span class="err-icon">⚠️</span>
+        {{ errorMessage }}
+      </div>
+
+      <!-- Kisan Forum Button -->
+      <button
+        class="kisan-btn"
+        (click)="loginWithKisanForum()"
+        [disabled]="isKisanLoading"
+        type="button"
+      >
+        <span class="kf-logo">🌱</span>
+        <span class="kf-label">
+          <ng-container *ngIf="!isKisanLoading">Continue with Kisan Forum</ng-container>
+          <ng-container *ngIf="isKisanLoading">Connecting to Kisan Forum...</ng-container>
+        </span>
+        <span class="mini-spinner kf-spinner" *ngIf="isKisanLoading"></span>
+        <span class="kf-arrow" *ngIf="!isKisanLoading">→</span>
+      </button>
+
+      <div class="secure-note">
+        🔒 Secure &nbsp;&bull;&nbsp; Your data is always private
+      </div>
+
+
+    </div>
+  </div>
+
+</div>

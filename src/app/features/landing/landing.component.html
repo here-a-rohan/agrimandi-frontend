@@ -1,0 +1,183 @@
+<div class="landing">
+
+  <!-- ── Navbar ─────────────────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="nav-logo">🌾</span>
+      <span class="nav-name">AgriMandi</span>
+    </div>
+    <div class="nav-actions">
+      <ng-container *ngIf="isLoggedIn; else guestNav">
+        <div class="nav-profile">
+          <div class="nav-profile-name">{{ user?.name || 'Farmer' }}</div>
+          <div class="nav-profile-location" *ngIf="user?.state">
+            {{ user?.state }}<span *ngIf="user?.district"> &bull; {{ user?.district }}</span>
+          </div>
+        </div>
+        <button class="nav-btn outline" (click)="goToDashboard()">Dashboard →</button>
+        <button class="nav-btn ghost" (click)="logout()">Sign out</button>
+      </ng-container>
+      <ng-template #guestNav>
+        <button class="nav-btn primary" (click)="goToLogin()">Login with Kisan Forum</button>
+      </ng-template>
+    </div>
+  </nav>
+
+  <!-- ── Hero ───────────────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">Live Mandi Prices &bull; Powered by Agmarknet</div>
+      <h1 class="hero-title">Smart Market Intelligence<br />for Indian Farmers</h1>
+      <p class="hero-sub">
+        Track real-time commodity prices across 500+ mandis.<br />
+        Make informed decisions and maximise your profits.
+      </p>
+      <div class="hero-cta" *ngIf="!isLoggedIn">
+        <button class="cta-btn" (click)="goToLogin()">
+          <span>🌱</span> Get Started Free
+        </button>
+      </div>
+    </div>
+    <div class="deco-circle c1"></div>
+    <div class="deco-circle c2"></div>
+  </section>
+
+  <!-- ── Top 6 Cards ────────────────────────────────────────────────────── -->
+  <section class="top-section">
+    <div class="section-head">
+      <h2 class="section-title">Today's Top Commodity Rates</h2>
+      <p class="section-sub">Live prices across India · updates every 5 seconds</p>
+    </div>
+
+    <!-- Loading skeleton -->
+    <div class="cards-grid" *ngIf="isLoading">
+      <div class="price-card skeleton" *ngFor="let i of [1,2,3,4,5,6]">
+        <div class="sk-line wide"></div>
+        <div class="sk-line narrow"></div>
+        <div class="sk-price"></div>
+        <div class="sk-line wide"></div>
+      </div>
+    </div>
+
+    <!-- No data yet -->
+    <div class="empty-state" *ngIf="!isLoading && allPrices.length === 0">
+      <div class="es-icon">🌾</div>
+      <h3>No price data yet</h3>
+      <p>Log in and sync Agmarknet data to see live commodity prices here.</p>
+      <button class="cta-btn small" (click)="goToLogin()">Login to Sync</button>
+    </div>
+
+    <!-- Price cards -->
+    <div class="cards-grid" *ngIf="!isLoading && displayedPrices.length > 0">
+      <div
+        class="price-card"
+        *ngFor="let price of displayedPrices"
+        (click)="onCardClick(price)"
+      >
+        <!-- Card header -->
+        <div class="card-top">
+          <div class="crop-identity">
+            <span class="crop-emoji">{{ getEmoji(price.commodity) }}</span>
+            <div>
+              <div class="crop-name">{{ price.commodity }}</div>
+              <div class="crop-variety" *ngIf="price.variety">{{ price.variety }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal price — always visible -->
+        <div class="modal-price">₹{{ formatPrice(price.modal_price) }}</div>
+        <div class="price-unit">per quintal · modal price</div>
+
+        <!-- Min / Max — always visible -->
+        <div class="price-range">
+          <span class="range-min">Min ₹{{ formatPrice(price.min_price) }}</span>
+          <span class="range-divider">|</span>
+          <span class="range-max">Max ₹{{ formatPrice(price.max_price) }}</span>
+        </div>
+
+        <!-- Location -->
+        <div class="card-location">📍 {{ price.market }}, {{ price.state }}</div>
+
+        <!-- Footer — just the date -->
+        <div class="card-footer">
+          <span class="date-tag">{{ price.arrival_date }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ─────────────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <span>🌾 AgriMandi &copy; 2026</span>
+    <span class="footer-dot">·</span>
+    <span>Data from Agmarknet / data.gov.in</span>
+  </footer>
+
+</div>
+
+
+<!-- ── Detail Modal (shown when logged in and card is clicked) ──────────── -->
+<div class="modal-backdrop" *ngIf="selectedCard" (click)="closeModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div class="modal-title">
+        <span class="modal-emoji">{{ getEmoji(selectedCard.commodity) }}</span>
+        <div>
+          <div class="modal-crop">{{ selectedCard.commodity }}</div>
+          <div class="modal-variety" *ngIf="selectedCard.variety">{{ selectedCard.variety }}</div>
+        </div>
+      </div>
+      <button class="modal-close" (click)="closeModal()">✕</button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="modal-price-hero">
+        <div class="mph-label">Modal Price</div>
+        <div class="mph-value">₹{{ formatPrice(selectedCard.modal_price) }}</div>
+        <div class="mph-unit">per quintal</div>
+      </div>
+
+      <div class="modal-details">
+        <div class="detail-row">
+          <span class="dr-label">Min Price</span>
+          <span class="dr-value">₹{{ formatPrice(selectedCard.min_price) }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="dr-label">Max Price</span>
+          <span class="dr-value">₹{{ formatPrice(selectedCard.max_price) }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="dr-label">Market</span>
+          <span class="dr-value">{{ selectedCard.market }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="dr-label">District</span>
+          <span class="dr-value">{{ selectedCard.district }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="dr-label">State</span>
+          <span class="dr-value">{{ selectedCard.state }}</span>
+        </div>
+        <div class="detail-row" *ngIf="selectedCard.grade">
+          <span class="dr-label">Grade</span>
+          <span class="dr-value">{{ selectedCard.grade }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="dr-label">Arrival Date</span>
+          <span class="dr-value">{{ selectedCard.arrival_date }}</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="modal-dashboard-btn" (click)="goToDashboard()">
+        View Full Dashboard →
+      </button>
+    </div>
+
+  </div>
+</div>
